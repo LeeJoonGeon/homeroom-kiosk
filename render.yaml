@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: homeroom-kiosk
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      # 학년 공용 설정: 1학년 1~9반 (주소 /1-1/ ~ /1-9/)
+      - key: KIOSK_GRADE
+        value: 1
+      - key: KIOSK_CLASS_COUNT
+        value: 9
+      # 동기화 키: Render 대시보드에서 직접 입력 (32자 이상 무작위 문자열 권장)
+      - key: KIOSK_SYNC_KEY
+        sync: false
+      # 학년 통합 명단 관리(roster.html) 전용 키 — 비우면 KIOSK_SYNC_KEY 와 같은 키 사용
+      - key: KIOSK_ADMIN_KEY
+        sync: false
+      # 화면 제목에 표시할 학교 이름
+      - key: KIOSK_SCHOOL_NAME
+        sync: false
+      # 영구 백업(구글 드라이브): google-apps-script/kiosk-backup.gs 배포 후 웹앱 주소와 비밀값 입력
+      - key: KIOSK_BACKUP_URL
+        sync: false
+      - key: KIOSK_BACKUP_SECRET
+        sync: false

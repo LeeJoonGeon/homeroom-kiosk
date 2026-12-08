@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>학년 통합 명단 관리 — 학급 키오스크</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f4f6f8; color: #22313f; }
+    header { background: #1f3b4d; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header a { color: #cfe3ff; font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .box { background: #fff; border: 1px solid #dde3ea; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .box h2 { margin: 0 0 6px; font-size: 1.05rem; }
+    .desc { margin: 0 0 10px; color: #5b6b78; font-size: 0.86rem; line-height: 1.6; }
+    textarea { width: 100%; font-family: Menlo, Consolas, monospace; font-size: 0.86rem; line-height: 1.5; padding: 10px; border: 1px solid #ccd5df; border-radius: 8px; }
+    button { font-size: 0.92rem; padding: 9px 16px; border-radius: 8px; border: 0; font-weight: 800; cursor: pointer; }
+    .primary { background: #1f6b4e; color: #fff; }
+    .secondary { background: #e7edf3; color: #1f3b4d; }
+    .warn { background: #d98a1c; color: #fff; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tab { background: #eef2f6; color: #33415c; padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 0.9rem; }
+    .tab.active { background: #1f3b4d; color: #fff; }
+    .tab .cnt { font-weight: 600; opacity: 0.8; font-size: 0.8rem; margin-left: 3px; }
+    .tab.dirty::after { content: ' ●'; color: #d98a1c; }
+    .status { font-size: 0.88rem; font-weight: 700; color: #1f6b4e; }
+    .status.err { color: #b3261e; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid #e6ebf0; padding: 6px 8px; text-align: left; }
+    th { background: #f5f7fa; }
+    .muted { color: #8a96a3; }
+    .keybox { display: none; }
+    .keybox input { font-size: 1rem; padding: 8px; border: 1px solid #ccd5df; border-radius: 8px; width: 260px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">📋 학년 통합 명단 관리</h1>
+    <a href="/?pick=1">← 반 선택 화면</a>
+  </header>
+  <div class="wrap">
+    <div class="box keybox" id="keyBox">
+      <h2>🔐 관리 키 입력</h2>
+      <p class="desc">서버에 관리 키(KIOSK_ADMIN_KEY 또는 KIOSK_SYNC_KEY)가 설정되어 있습니다. 키를 입력하면 이 브라우저에 기억됩니다.</p>
+      <div class="row"><input type="password" id="keyInput" placeholder="관리 키" /><button class="primary" id="keyBtn">확인</button></div>
+    </div>
+
+    <div class="box">
+      <h2>1️⃣ 스프레드시트에서 한 번에 붙여넣기</h2>
+      <p class="desc">
+        구글 시트·엑셀에서 <b>반 | 번호 | 이름 | 생일 | 학생연락처 | 학부모연락처</b> 순서의 열을 복사해 붙여넣으세요 (생일·연락처는 비워도 됩니다).<br />
+        반은 <code>4</code>, <code>1-4</code>, <code>1학년 4반</code> 모두 인식합니다. 첫 줄이 제목 행이면 자동으로 건너뜁니다.
+        <b>붙여넣은 반의 명단만 통째로 바뀌고</b>, 붙여넣지 않은 반은 그대로입니다. 학번은 학년·반·번호로 자동 생성됩니다(예: 10412).
+      </p>
+      <textarea id="pasteArea" rows="8" placeholder="4	1	홍길동	03-15	010-0000-0000	010-0000-0000"></textarea>
+      <div class="row">
+        <button class="secondary" id="pastePreviewBtn">미리보기 → 아래 반별 명단에 반영</button>
+        <span class="muted" id="pasteResult"></span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>2️⃣ 반별 명단 확인 · 수정</h2>
+      <p class="desc">한 줄에 한 명: <b>번호, 학번, 이름, 생일MM-DD, 학생연락처, 학부모연락처</b> — 각 반 담임 관리자 페이지의 명렬표와 같은 데이터입니다. ● 표시는 아직 저장하지 않은 반입니다.</p>
+      <div class="tabs" id="tabs"></div>
+      <textarea id="classArea" rows="18"></textarea>
+      <div class="row">
+        <button class="primary" id="saveBtn">💾 바뀐 반 모두 저장 (각 반 키오스크에 자동 반영)</button>
+        <button class="secondary" id="reloadBtn">🔄 서버에서 다시 불러오기</button>
+        <button class="secondary" id="csvBtn">⬇️ 학년 전체 CSV 내려받기</button>
+        <button class="warn" id="restoreBtn" style="display:none;">♻️ 이 브라우저 백업으로 빈 반 복구</button>
+        <span class="status" id="status"></span>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>반별 사용 현황 · 담임 PIN 관리</h2>
+      <p class="desc">이 페이지는 <b>총관리자</b>용입니다. 각 반 담임 선생님은 자기 반 관리자 페이지(반별 PIN)에서 명렬표·공지·출결을 따로 관리하고, 여기서는 모든 반 명단과 담임 PIN을 확인·초기화할 수 있습니다. PIN은 숫자·영문 4~8자리입니다.<br />
+      <b>반 동기화 키</b>는 그 반 데이터만 열 수 있는 키입니다. 각 반 담임 선생님과 교실 아이패드에는 전체 키 대신 이 반 키를 알려 주세요(전체 키는 총관리자 기기에서만 사용).</p>
+      <table><thead><tr><th>반</th><th>키오스크</th><th>명단 인원</th><th>명단 최종 수정</th><th>담임 PIN (총관리자)</th><th>반 동기화 키</th><th>바로가기</th></tr></thead><tbody id="usageBody"></tbody></table>
+      <p class="desc" style="margin-top:10px;">※ 무료 서버는 재시작 시 저장 공간이 초기화될 수 있습니다. 사용 중인 반은 교실 아이패드 사본으로 자동 복구되고, 미사용 반 명단은 이 브라우저 백업(♻️) 또는 CSV로 다시 올릴 수 있습니다.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var ADMIN_KEY_STORAGE = 'homeroom_kiosk_admin_key';
+      var BACKUP_STORAGE = 'homeroom_kiosk_roster_backup';
+      var classes = []; // [{id, grade, classNum, name, inUse, studentCount, rosterUpdatedAt, students}]
+      var drafts = {}; // classId -> text
+      var dirty = {};
+      var current = '';
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+      function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+      function pad2(n) { n = parseInt(n, 10) || 0; return n < 10 ? '0' + n : String(n); }
+      function setStatus(msg, isErr) { var el = $('status'); el.textContent = msg; el.className = isErr ? 'status err' : 'status'; }
+
+      function request(method, body, cb) {
+        var xhr = new XMLHttpRequest();
+        xhr.open(method, '/api/roster', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        var key = lsGet(ADMIN_KEY_STORAGE) || lsGet('homeroom_kiosk_sync_key');
+        if (key) xhr.setRequestHeader('X-Kiosk-Admin-Key', key);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) return;
+          var data = null;
+          try { data = JSON.parse(xhr.responseText); } catch (e) {}
+          cb(xhr.status, data);
+        };
+        xhr.send(body ? JSON.stringify(body) : null);
+      }
+
+      function findClass(id) {
+        for (var i = 0; i < classes.length; i++) if (classes[i].id === id) return classes[i];
+        return null;
+      }
+
+      function normBirthday(v) {
+        v = String(v || '').trim();
+        if (!v) return '';
+        var m = /(\d{1,2})\D+(\d{1,2})$/.exec(v) || /^(\d{2})(\d{2})$/.exec(v) || /^\d{4}(\d{2})(\d{2})$/.exec(v);
+        if (!m) return '';
+        var mm = parseInt(m[1], 10), dd = parseInt(m[2], 10);
+        if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return '';
+        return pad2(mm) + '-' + pad2(dd);
+      }
+
+      function studentsToText(list) {
+        var lines = [];
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          lines.push([s.num, s.id, s.name, s.birthday || '', s.studentPhone || '', s.parentPhone || ''].join(', '));
+        }
+        return lines.join('\n');
+      }
+
+      function textToStudents(text, cls) {
+        var out = [];
+        var rows = String(text || '').split('\n');
+        for (var i = 0; i < rows.length; i++) {
+          var line = rows[i].trim();
+          if (!line) continue;
+          var cols = line.split(/\t|,/);
+          for (var c = 0; c < cols.length; c++) cols[c] = cols[c].trim();
+          if (cols.length < 3 || !cols[2]) continue;
+          var num = parseInt(cols[0], 10) || out.length + 1;
+          out.push({
+            num: num,
+            id: cols[1] || cls.grade + pad2(cls.classNum) + pad2(num),
+            name: cols[2],
+            birthday: normBirthday(cols[3]),
+            studentPhone: cols[4] || '',
+            parentPhone: cols[5] || ''
+          });
+        }
+        return out;
+      }
+
+      function countOf(id) {
+        var cls = findClass(id);
+        return textToStudents(drafts[id], cls).length;
+      }
+
+      function renderTabs() {
+        var html = '';
+        for (var i = 0; i < classes.length; i++) {
+          var c = classes[i];
+          html += '<button type="button" class="tab' + (c.id === current ? ' active' : '') + (dirty[c.id] ? ' dirty' : '') +
+            '" data-id="' + esc(c.id) + '">' + esc(c.name) + '<span class="cnt">' + countOf(c.id) + '명</span></button>';
+        }
+        $('tabs').innerHTML = html;
+        var btns = $('tabs').getElementsByTagName('button');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].onclick = function () { selectClass(this.getAttribute('data-id')); };
+        }
+      }
+
+      function selectClass(id) {
+        if (current) drafts[current] = $('classArea').value;
+        current = id;
+        $('classArea').value = drafts[id] || '';
+        renderTabs();
+      }
+
+      function renderUsage() {
+        var html = '';
+        for (var i = 0; i < classes.length; i++) {
+          var c = classes[i];
+          var when = c.rosterUpdatedAt ? new Date(c.rosterUpdatedAt).toLocaleString('ko-KR') : '-';
+          html += '<tr><td><b>' + esc(c.name) + '</b>' + (c.displayName && c.displayName !== c.name ? ' <span class="muted">(' + esc(c.displayName) + ')</span>' : '') + '</td>' +
+            '<td>' + (c.inUse ? '✅ 사용 중' : '<span class="muted">미사용</span>') + '</td>' +
+            '<td>' + (c.students ? c.students.length : 0) + '명</td>' +
+            '<td class="muted">' + esc(when) + '</td>' +
+            '<td><input type="text" class="pin-input" data-id="' + esc(c.id) + '" value="' + esc(c.teacherPin || '') + '" placeholder="미설정" maxlength="8" style="width:90px; padding:5px; border:1px solid #ccd5df; border-radius:6px;" /> ' +
+            '<button type="button" class="secondary pin-btn" data-id="' + esc(c.id) + '" style="padding:5px 10px; font-size:0.8rem;">변경</button></td>' +
+            '<td><code style="font-size:0.78rem; user-select:all;">' + esc(c.classKey || '(키 미설정)') + '</code></td>' +
+            '<td><a href="/' + esc(c.id) + '/" target="_blank">키오스크</a> · <a href="/' + esc(c.id) + '/admin.html" target="_blank">관리자</a></td></tr>';
+        }
+        $('usageBody').innerHTML = html;
+        var pinBtns = $('usageBody').querySelectorAll('.pin-btn');
+        for (var b = 0; b < pinBtns.length; b++) {
+          pinBtns[b].onclick = function () { savePin(this.getAttribute('data-id')); };
+        }
+      }
+
+      function saveBackup() {
+        var backup = {};
+        var any = false;
+        for (var i = 0; i < classes.length; i++) {
+          if (classes[i].students && classes[i].students.length) {
+            backup[classes[i].id] = classes[i].students;
+            any = true;
+          }
+        }
+        if (any) lsSet(BACKUP_STORAGE, JSON.stringify({ savedAt: Date.now(), classes: backup }));
+      }
+
+      function checkRestorable() {
+        var raw = lsGet(BACKUP_STORAGE);
+        var show = false;
+        if (raw) {
+          try {
+            var b = JSON.parse(raw).classes || {};
+            for (var id in b) {
+              var c = findClass(id);
+              if (b.hasOwnProperty(id) && c && (!c.students || !c.students.length) && b[id].length) show = true;
+            }
+          } catch (e) {}
+        }
+        $('restoreBtn').style.display = show ? '' : 'none';
+      }
+
+      function load() {
+        setStatus('불러오는 중...');
+        request('GET', null, function (status, data) {
+          if (status === 401) {
+            $('keyBox').style.display = 'block';
+            setStatus('관리 키가 필요합니다.', true);
+            return;
+          }
+          if (status !== 200 || !data || !data.ok) {
+            setStatus('불러오기 실패 (' + status + ')', true);
+            return;
+          }
+          $('keyBox').style.display = 'none';
+          if (data.schoolName) $('title').textContent = '📋 ' + data.schoolName + ' 학년 통합 명단 관리';
+          classes = data.classes || [];
+          drafts = {};
+          dirty = {};
+          for (var i = 0; i < classes.length; i++) drafts[classes[i].id] = studentsToText(classes[i].students || []);
+          current = '';
+          if (classes.length) selectClass(classes[0].id);
+          renderUsage();
+          saveBackup();
+          checkRestorable();
+          setStatus('최신 명단을 불러왔습니다.');
+        });
+      }
+
+      function save() {
+        if (current) drafts[current] = $('classArea').value;
+        var payload = {};
+        var n = 0;
+        for (var id in dirty) {
+          if (!dirty.hasOwnProperty(id) || !dirty[id]) continue;
+          payload[id] = textToStudents(drafts[id], findClass(id));
+          n++;
+        }
+        if (!n) { setStatus('바뀐 반이 없습니다.'); return; }
+        setStatus('저장 중...');
+        request('PUT', { classes: payload }, function (status, data) {
+          if (status !== 200 || !data || !data.ok) {
+            setStatus('저장 실패 (' + status + ') ' + ((data && data.error) || ''), true);
+            if (status === 401) $('keyBox').style.display = 'block';
+            return;
+          }
+          setStatus(n + '개 반 저장 완료 — 각 반 키오스크에 몇 초 안에 반영됩니다.');
+          setTimeout(load, 400);
+        });
+      }
+
+      function savePin(id) {
+        var inputs = $('usageBody').querySelectorAll('.pin-input');
+        var val = '';
+        for (var i = 0; i < inputs.length; i++) if (inputs[i].getAttribute('data-id') === id) val = String(inputs[i].value || '').trim();
+        if (!/^[0-9A-Za-z]{4,8}$/.test(val)) { setStatus('PIN은 숫자·영문 4~8자리로 입력하세요.', true); return; }
+        var pins = {};
+        pins[id] = val;
+        request('PUT', { pins: pins }, function (status, data) {
+          if (status !== 200 || !data || !data.ok) {
+            setStatus('PIN 변경 실패 (' + status + ')', true);
+            if (status === 401) $('keyBox').style.display = 'block';
+            return;
+          }
+          var c = findClass(id);
+          if (c) c.teacherPin = val;
+          setStatus((c ? c.name : id) + ' 담임 PIN을 변경했습니다. 교실 기기에도 몇 초 안에 반영됩니다.');
+        });
+      }
+
+      function classIdFromCell(v) {
+        v = String(v || '').trim();
+        var m = /([1-9])\s*(?:학년|-)\s*([1-9][0-9]?)/.exec(v);
+        if (m) return m[1] + '-' + m[2];
+        var n = parseInt(v.replace(/반$/, ''), 10);
+        if (!n) return '';
+        for (var i = 0; i < classes.length; i++) if (parseInt(classes[i].classNum, 10) === n) return classes[i].id;
+        return '';
+      }
+
+      function applyPaste() {
+        if (current) drafts[current] = $('classArea').value;
+        var rows = String($('pasteArea').value || '').split('\n');
+        var grouped = {};
+        var skipped = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var line = rows[i].replace(/\r$/, '');
+          if (!line.trim()) continue;
+          var cols = line.split(line.indexOf('\t') !== -1 ? '\t' : ',');
+          for (var c = 0; c < cols.length; c++) cols[c] = cols[c].trim();
+          var cid = classIdFromCell(cols[0]);
+          var num = parseInt(cols[1], 10);
+          if (!cid || !num || !cols[2]) { skipped++; continue; }
+          var cls = findClass(cid);
+          if (!grouped[cid]) grouped[cid] = [];
+          grouped[cid].push({
+            num: num,
+            id: cls.grade + pad2(cls.classNum) + pad2(num),
+            name: cols[2],
+            birthday: normBirthday(cols[3]),
+            studentPhone: cols[4] || '',
+            parentPhone: cols[5] || ''
+          });
+        }
+        var summary = [];
+        var first = '';
+        for (var id in grouped) {
+          if (!grouped.hasOwnProperty(id)) continue;
+          grouped[id].sort(function (a, b) { return a.num - b.num; });
+          drafts[id] = studentsToText(grouped[id]);
+          dirty[id] = true;
+          if (!first) first = id;
+          summary.push(findClass(id).name + ' ' + grouped[id].length + '명');
+        }
+        if (!summary.length) {
+          $('pasteResult').textContent = '인식된 학생이 없습니다. 열 순서(반, 번호, 이름, ...)를 확인하세요.';
+          return;
+        }
+        $('pasteResult').textContent = '반영됨: ' + summary.join(', ') + (skipped ? ' · 건너뛴 줄 ' + skipped + '개(제목 행 등)' : '') + ' — 확인 후 💾 저장을 누르세요.';
+        current = '';
+        selectClass(first);
+      }
+
+      function downloadCsv() {
+        if (current) drafts[current] = $('classArea').value;
+        var lines = ['﻿반,번호,학번,이름,생일,학생연락처,학부모연락처'];
+        for (var i = 0; i < classes.length; i++) {
+          var list = textToStudents(drafts[classes[i].id], classes[i]);
+          for (var j = 0; j < list.length; j++) {
+            var s = list[j];
+            lines.push([classes[i].id, s.num, s.id, s.name, s.birthday, s.studentPhone, s.parentPhone].join(','));
+          }
+        }
+        var blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '학년통합명단.csv';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { document.body.removeChild(a); }, 0);
+      }
+
+      function restoreFromBackup() {
+        try {
+          var b = JSON.parse(lsGet(BACKUP_STORAGE)).classes || {};
+          var n = 0;
+          for (var id in b) {
+            var c = findClass(id);
+            if (b.hasOwnProperty(id) && c && (!c.students || !c.students.length) && b[id].length) {
+              drafts[id] = studentsToText(b[id]);
+              dirty[id] = true;
+              n++;
+            }
+          }
+          var cur = current;
+          current = '';
+          selectClass(cur || (classes[0] && classes[0].id));
+          setStatus(n + '개 반을 백업에서 채웠습니다. 💾 저장을 눌러 서버에 올리세요.');
+        } catch (e) {
+          setStatus('백업을 읽지 못했습니다.', true);
+        }
+      }
+
+      $('classArea').oninput = function () {
+        if (!current) return;
+        drafts[current] = this.value;
+        if (!dirty[current]) { dirty[current] = true; }
+        renderTabs();
+      };
+      $('pastePreviewBtn').onclick = applyPaste;
+      $('saveBtn').onclick = save;
+      $('reloadBtn').onclick = function () {
+        var hasDirty = false;
+        for (var k in dirty) if (dirty.hasOwnProperty(k) && dirty[k]) hasDirty = true;
+        if (hasDirty && !window.confirm('저장하지 않은 수정 내용이 사라집니다. 다시 불러올까요?')) return;
+        load();
+      };
+      $('csvBtn').onclick = downloadCsv;
+      $('restoreBtn').onclick = restoreFromBackup;
+      $('keyBtn').onclick = function () {
+        lsSet(ADMIN_KEY_STORAGE, $('keyInput').value.trim());
+        load();
+      };
+      window.onbeforeunload = function () {
+        for (var k in dirty) if (dirty.hasOwnProperty(k) && dirty[k]) return '저장하지 않은 명단이 있습니다.';
+      };
+
+      load();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2106 @@
+/* ==========================================================================
+   우리 반 스마트 출결 · 학급 키오스크 (iPad 10.5" 세로 834x1112 & 가로 1112x834 최적화)
+   구형 iPad Safari (iOS 12 ~ iPadOS 17+) 완벽 호환 Vanilla CSS
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: #f6f3ec;
+  color: #1d2430;
+  font-family: "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* PC 테스트용 기기 방향 시뮬레이터 바 (실제 아이패드 홈화면 웹앱 실행 시 자동 숨김) */
+.device-sim-bar {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  background-color: #232a36;
+  color: #e8ecf2;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+}
+
+.device-sim-group {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.device-sim-group > * + * {
+  margin-left: 6px;
+}
+
+.sim-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #dce2ec;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.sim-btn.active {
+  background-color: #2b7a5b;
+  border-color: #3da17a;
+  color: #ffffff;
+}
+
+.sim-close-btn {
+  background: transparent;
+  border: none;
+  color: #9aa5b5;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+@media all and (display-mode: standalone) {
+  .device-sim-bar {
+    display: none !important;
+  }
+}
+
+/* 기기 시뮬레이션 프레임 래퍼 */
+.kiosk-stage {
+  width: 100%;
+  min-height: 100vh;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+body.sim-portrait,
+body.sim-landscape {
+  background-color: #2c3340;
+}
+
+body.sim-portrait .kiosk-stage {
+  max-width: 834px;
+  min-height: 1112px;
+  margin: 16px auto 28px auto;
+  background-color: #f6f3ec;
+  border-radius: 26px;
+  border: 10px solid #181c24;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+
+body.sim-landscape .kiosk-stage {
+  max-width: 1112px;
+  min-height: 834px;
+  margin: 16px auto 28px auto;
+  background-color: #f6f3ec;
+  border-radius: 26px;
+  border: 10px solid #181c24;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+
+/* 메인 키오스크 컨테이너 */
+.kiosk-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 18px 20px 18px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   상단 헤더 (오늘의 날짜 00월 00일 (요) + 실시간 시계 + 학급 배지 + 담임 메뉴)
+   ========================================================================== */
+.top-header {
+  background-color: #ffffff;
+  border: 1px solid #e4dfd3;
+  border-radius: 18px;
+  padding: 14px 18px;
+  box-shadow: 0 3px 10px rgba(32, 37, 46, 0.04);
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.header-left {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.class-badge {
+  background-color: #1f5f46;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 6px 13px;
+  border-radius: 10px;
+  margin-right: 14px;
+  letter-spacing: -0.01em;
+}
+
+.date-clock-block {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: baseline;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.today-date-text {
+  margin: 0 14px 0 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #18202c;
+  letter-spacing: -0.03em;
+}
+
+/* 현재 시각: 날짜와 동일한 크기·굵기로 크게 표시 */
+.live-clock-text {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #2b7a5b;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
+.header-right {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.header-right > * + * {
+  margin-left: 10px;
+}
+
+.status-pill {
+  background-color: #edf6f1;
+  border: 1px solid #c9e4d6;
+  color: #1c5b43;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.teacher-lock-btn {
+  background-color: #f3f0e8;
+  border: 1px solid #dcd6c8;
+  color: #424b59;
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.teacher-lock-btn:active {
+  -webkit-transform: scale(0.97);
+  transform: scale(0.97);
+  background-color: #e6e1d5;
+}
+
+.teacher-badge-dot {
+  display: inline-block;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 9px;
+  background-color: #d95b26;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0 5px;
+  margin-left: 6px;
+}
+
+/* ==========================================================================
+   메인 콘텐츠 그리드 (위에서 아래로 고정 순서 + 전 구역 동일한 2열 정렬 축 유지)
+   순서: 날짜 -> 출석/조퇴외출 -> 학급공지사항 -> 시간표/급식 -> 생일·일정 통합 -> 낙서장
+   ========================================================================== */
+.kiosk-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-gap: 12px;
+  gap: 12px;
+}
+
+/* 시간표 + 급식 2열 카드 행 (위쪽 출석·조퇴 버튼과 완전히 같은 1fr 1fr 열 폭!) */
+.school-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  grid-gap: 12px;
+  gap: 12px;
+}
+
+/* 공통 카드 스타일 */
+.kiosk-card {
+  background-color: #ffffff;
+  border: 1px solid #e4dfd3;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(32, 37, 46, 0.035);
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.card-head {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #202836;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.card-title-icon {
+  margin-right: 7px;
+  font-size: 1.05rem;
+}
+
+.card-sub-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #677282;
+  background-color: #f4f2ec;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+/* 다가오는 학급 일정 · 친구 생일 통합 그리드 (동일한 2열 중앙 정렬선 유지) */
+.combined-events-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 8px 12px;
+  gap: 8px 12px;
+}
+
+.compact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.compact-list li + li {
+  margin-top: 7px;
+}
+
+.compact-item {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background-color: #faf8f4;
+  border: 1px solid #eeeae0;
+  font-size: 0.88rem;
+  min-width: 0;
+}
+
+.compact-item.highlight-today {
+  background-color: #fff6e6;
+  border-color: #f3d299;
+}
+
+.event-type-chip {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-right: 7px;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.event-type-chip.birthday {
+  background-color: #fdeee6;
+  color: #b54516;
+}
+
+.event-type-chip.schedule {
+  background-color: #e7f4ee;
+  color: #1c6649;
+}
+
+.item-main-label {
+  font-weight: 700;
+  color: #222b38;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 8px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  min-width: 0;
+}
+
+.item-title-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-date-sub {
+  font-size: 0.78rem;
+  color: #6f7887;
+  font-weight: 500;
+  margin-left: 5px;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.dday-badge {
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background-color: #e9eef5;
+  color: #314563;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.dday-badge.urgent {
+  background-color: #fcebe4;
+  color: #c54415;
+}
+
+.dday-badge.today {
+  background-color: #e69118;
+  color: #ffffff;
+}
+
+/* 오늘의 시간표 */
+.timetable-head-controls {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.day-tabs {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  background-color: #f2efe7;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.day-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #667080;
+}
+
+.day-tab-btn.active {
+  background-color: #ffffff;
+  color: #1d5c44;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.timetable-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-gap: 5px;
+  gap: 5px;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+}
+
+.period-box {
+  background-color: #faf8f4;
+  border: 1px solid #ece7dc;
+  border-radius: 10px;
+  padding: 8px 3px;
+  text-align: center;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  min-height: 72px;
+  min-width: 0;
+}
+
+.period-box.current-period {
+  background-color: #e9f6ef;
+  border-color: #66b894;
+  box-shadow: 0 2px 6px rgba(43, 122, 91, 0.12);
+}
+
+.period-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #778191;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+
+.period-box.current-period .period-num {
+  color: #1f6c4f;
+}
+
+.period-subj {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1e2633;
+  line-height: 1.2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.period-room {
+  font-size: 0.68rem;
+  color: #788292;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* 오늘의 급식 메뉴 */
+.meal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 5px 8px;
+  gap: 5px 8px;
+}
+
+.meal-item {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #273140;
+  padding: 5px 8px;
+  background-color: #faf8f4;
+  border-radius: 7px;
+  border: 1px solid #efeae0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  min-width: 0;
+}
+
+.meal-item.special {
+  background-color: #fff7eb;
+  border-color: #f3d7ad;
+  color: #8a480a;
+  font-weight: 700;
+}
+
+.meal-footer-note {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.75rem;
+  color: #757f8e;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   핵심 액션 버튼 영역 (1. 출석 확인 / 2. 조퇴·외출 신청 — 날짜 바로 아래 2열 정렬)
+   ========================================================================== */
+.hero-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  grid-gap: 12px;
+  gap: 12px;
+}
+
+.hero-btn {
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 18px 20px;
+  text-align: left;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  min-height: 148px;
+  box-sizing: border-box;
+  position: relative;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.hero-btn:active {
+  -webkit-transform: scale(0.985);
+  transform: scale(0.985);
+}
+
+.hero-btn-checkin {
+  background-color: #1f6b4e;
+  border-color: #1f6b4e;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(31, 107, 78, 0.24);
+}
+
+.hero-btn-checkin:hover {
+  background-color: #1a5c43;
+}
+
+.hero-btn-leave {
+  background-color: #ffffff;
+  color: #1f2735;
+  border-color: #e4cbb8;
+  box-shadow: 0 8px 20px rgba(180, 92, 42, 0.1);
+}
+
+.hero-btn-leave:hover {
+  border-color: #d69d75;
+}
+
+.hero-top-row {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.hero-icon-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.hero-btn-checkin .hero-icon-badge {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.hero-btn-leave .hero-icon-badge {
+  background-color: #fdefe6;
+}
+
+.hero-step-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 99px;
+}
+
+.hero-btn-checkin .hero-step-tag {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #f0faf5;
+}
+
+.hero-btn-leave .hero-step-tag {
+  background-color: #fdefe6;
+  color: #b84b18;
+}
+
+.hero-title {
+  font-size: 1.42rem;
+  font-weight: 800;
+  margin: 12px 0 4px 0;
+  letter-spacing: -0.02em;
+}
+
+.hero-desc {
+  font-size: 0.88rem;
+  margin: 0;
+  opacity: 0.92;
+  font-weight: 500;
+}
+
+.hero-btn-leave .hero-desc {
+  color: #5d6777;
+}
+
+/* 조퇴·외출: "조퇴증 작성해서 담임 선생님께 도장 받으러 오세요." 안내 배너 */
+.leave-stamp-notice {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  background-color: #fff3c4;
+  border: 2px solid #f0b429;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  color: #6b3d00;
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.leave-stamp-icon {
+  font-size: 1.6rem;
+  margin-right: 12px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.leave-stamp-notice.large {
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  text-align: center;
+  padding: 22px 18px;
+  font-size: 1.5rem;
+  border-width: 3px;
+}
+
+.leave-stamp-notice.large .leave-stamp-icon {
+  font-size: 2.6rem;
+  margin: 0 0 8px 0;
+}
+
+/* ==========================================================================
+   3. 익명 낙서장 (방명록 카드 — 메인 화면 상시 노출 + 전체 보드 확장)
+   ========================================================================== */
+.doodle-card {
+  background-color: #fffdf8;
+  border: 1px solid #e6decb;
+}
+
+.doodle-quick-form {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.doodle-mood-select {
+  height: 46px;
+  border: 1px solid #dcd4c2;
+  background-color: #f9f5eb;
+  border-radius: 11px;
+  padding: 0 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #3f4754;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.doodle-input {
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 1px solid #dcd4c2;
+  background-color: #ffffff;
+  border-radius: 11px;
+  padding: 0 14px;
+  font-size: 0.92rem;
+  margin-right: 8px;
+}
+
+.doodle-input:focus {
+  outline: none;
+  border-color: #2b7a5b;
+}
+
+.doodle-submit-btn {
+  height: 46px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 11px;
+  background-color: #2b3442;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.doodle-submit-btn:active {
+  background-color: #1a212b;
+}
+
+.doodle-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 10px 12px;
+  gap: 10px 12px;
+}
+
+.doodle-note {
+  border-radius: 12px;
+  padding: 11px 12px;
+  border: 1px solid #ebe2c8;
+  background-color: #fff9e6;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  min-height: 92px;
+}
+
+.doodle-note.tone-mint {
+  background-color: #eef9f3;
+  border-color: #cfead9;
+}
+
+.doodle-note.tone-peach {
+  background-color: #fff2eb;
+  border-color: #f3d7c8;
+}
+
+.doodle-note.tone-sky {
+  background-color: #eff6fc;
+  border-color: #d1e3f4;
+}
+
+.doodle-note-text {
+  margin: 0 0 8px 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #232b38;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.doodle-note-meta {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: #6d7685;
+}
+
+.doodle-like-btn {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background-color: rgba(255, 255, 255, 0.72);
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #3f4857;
+}
+
+.text-link-btn {
+  border: none;
+  background: transparent;
+  color: #1f6b4e;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 6px;
+}
+
+/* ==========================================================================
+   가로 모드 (iPad 10.5" Landscape: 1112 x 834) 최적화 — 상하 순서와 2열 정렬 유지!
+   ========================================================================== */
+@media (orientation: landscape) and (min-width: 900px), (min-width: 1020px) {
+  body:not(.sim-portrait) .hero-btn {
+    min-height: 132px;
+    padding: 16px 20px;
+  }
+
+  body:not(.sim-portrait) .doodle-wall-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+body.sim-landscape .hero-btn {
+  min-height: 132px;
+  padding: 16px 20px;
+}
+
+body.sim-landscape .doodle-wall-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* 작은 모바일 화면 폴백 대응 */
+@media (max-width: 680px) {
+  .combined-events-grid,
+  .school-pair-grid,
+  .hero-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timetable-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .doodle-wall-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .today-date-text,
+  .live-clock-text {
+    font-size: 1.35rem;
+  }
+}
+
+/* ==========================================================================
+   모달 공통 시스템 (출석 확인 카메라 / 조퇴·외출 신청 / 낙서장 전체 / 담임 교사용)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: rgba(18, 24, 34, 0.62);
+  display: none;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 1000;
+}
+
+.modal-backdrop.open {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+}
+
+.modal-panel {
+  background-color: #ffffff;
+  border-radius: 22px;
+  width: 100%;
+  max-width: 780px;
+  max-height: 92vh;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.modal-panel.modal-wide {
+  max-width: 960px;
+}
+
+.modal-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid #ebe6dc;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  background-color: #fcfbf8;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #1c2432;
+}
+
+.modal-close-btn {
+  border: 1px solid #ded8cc;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #465061;
+}
+
+.modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 학번/이름 선택 그리드 (출석 & 조퇴·외출 공통) */
+.student-select-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  grid-gap: 10px;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .student-select-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.student-tile-btn {
+  border: 2px solid #dfd9cc;
+  background-color: #fcfbf8;
+  border-radius: 13px;
+  padding: 11px 11px;
+  text-align: left;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  min-height: 70px;
+  box-sizing: border-box;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.student-tile-btn:active {
+  background-color: #e8f4ee;
+  border-color: #2b7a5b;
+}
+
+.student-tile-btn.checked-in {
+  background-color: #eef5f1;
+  border-color: #c2dfd0;
+  opacity: 0.72;
+}
+
+.student-tile-btn.selected {
+  background-color: #fff2ea;
+  border-color: #d9602b;
+}
+
+.st-num {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #6b7585;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #1d2533;
+  margin-top: 2px;
+}
+
+.st-status-chip {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1f6b4e;
+}
+
+/* 카메라 2초 카운트다운 스테이지 */
+.camera-stage-wrap {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  text-align: center;
+}
+
+.camera-viewport {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 360px;
+  background-color: #151b24;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 3px solid #2b7a5b;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.camera-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-transform: scaleX(-1);
+  transform: scaleX(-1);
+}
+
+.camera-fallback-msg {
+  color: #d8e0ec;
+  padding: 20px;
+  font-size: 0.92rem;
+}
+
+.countdown-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+}
+
+.countdown-big-num {
+  font-size: 5.5rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+
+.shutter-flash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.shutter-flash.active {
+  opacity: 0.95;
+}
+
+/* 출석 완료 결과 카드 ("N번째 출석입니다") */
+.checkin-result-box {
+  background-color: #eef8f2;
+  border: 2px solid #8fd1b0;
+  border-radius: 20px;
+  padding: 32px 24px;
+  text-align: center;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.order-number-highlight {
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: #195d43;
+  margin: 10px 0;
+}
+
+/* 조퇴·외출 폼 스타일 */
+.form-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ebe6dc;
+}
+
+.type-toggle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 10px;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.type-choice-btn {
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid #dfd9cc;
+  background-color: #faf8f4;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #465061;
+}
+
+.type-choice-btn.active {
+  background-color: #fff1e8;
+  border-color: #d95b26;
+  color: #b54212;
+}
+
+.reason-chips-row {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.reason-chip {
+  border: 1px solid #dcd5c7;
+  background-color: #f8f6f0;
+  border-radius: 99px;
+  padding: 7px 13px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0 7px 7px 0;
+  color: #3f4857;
+}
+
+.reason-chip.active {
+  background-color: #2b3442;
+  border-color: #2b3442;
+  color: #ffffff;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 12px;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #525c6c;
+  margin-bottom: 5px;
+}
+
+.text-control {
+  width: 100%;
+  height: 44px;
+  border: 1px solid #d8d1c3;
+  border-radius: 10px;
+  padding: 0 12px;
+  background-color: #ffffff;
+  font-size: 0.92rem;
+}
+
+.textarea-control {
+  width: 100%;
+  min-height: 86px;
+  border: 1px solid #d8d1c3;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.primary-action-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 13px;
+  background-color: #d95b26;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.primary-action-btn.green {
+  background-color: #1f6b4e;
+}
+
+/* ==========================================================================
+   담임 교사 전용 대시보드 (조회시간 출결 확인 / 지각 필터 / 촬영 이미지 갤러리)
+   ========================================================================== */
+.teacher-tabs {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #e6e0d4;
+  margin-bottom: 16px;
+}
+
+.teacher-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 10px 16px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #677282;
+  border-bottom: 3px solid transparent;
+}
+
+.teacher-tab-btn.active {
+  color: #1f6b4e;
+  border-bottom-color: #1f6b4e;
+}
+
+.stats-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-gap: 10px;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 640px) {
+  .stats-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.stat-card {
+  background-color: #faf8f4;
+  border: 1px solid #e7e1d5;
+  border-radius: 13px;
+  padding: 12px 14px;
+}
+
+.stat-card.absent-focus {
+  background-color: #fff3ef;
+  border-color: #f3c8ba;
+}
+
+.stat-card.late-focus {
+  background-color: #fff8e8;
+  border-color: #f1d799;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #677282;
+}
+
+.stat-value {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #1c2432;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cutoff-control-bar {
+  background-color: #f5f2ea;
+  border: 1px solid #e3ddd0;
+  border-radius: 13px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.absent-badges-wrap {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.person-pill {
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0 7px 7px 0;
+}
+
+.person-pill.absent {
+  background-color: #fdebe5;
+  color: #b83714;
+  border: 1px solid #f5c3b4;
+}
+
+.person-pill.late {
+  background-color: #fff4db;
+  color: #9c5b08;
+  border: 1px solid #f1d392;
+}
+
+.photo-records-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-gap: 12px;
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .photo-records-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.photo-record-card {
+  border: 1px solid #e4dfd3;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.photo-record-card.is-late {
+  border: 2px solid #e39b27;
+}
+
+.photo-thumb {
+  width: 100%;
+  height: 138px;
+  object-fit: cover;
+  background-color: #202734;
+  display: block;
+}
+
+.photo-meta {
+  padding: 10px 12px;
+}
+
+/* 토스트 알림 */
+.toast-banner {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  background-color: #1c2432;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  z-index: 2000;
+  display: none;
+}
+
+.toast-banner.show {
+  display: block;
+}
+
+/* ==========================================================================
+   메인 화면 상단: 학급 공지사항 카드 (📢 학급 공지사항)
+   ========================================================================== */
+.notice-banner-card {
+  background-color: #fffbf2;
+  border: 1px solid #ecd9b0;
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: 0 2px 8px rgba(145, 98, 24, 0.05);
+}
+
+.notice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notice-list li + li {
+  margin-top: 6px;
+}
+
+.notice-row {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background-color: #ffffff;
+  border: 1px solid #f0e4c8;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #232b38;
+}
+
+.notice-row.is-important {
+  background-color: #fff4e8;
+  border-color: #f2c6a2;
+  font-weight: 700;
+}
+
+.notice-pin-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: #d95b26;
+  color: #ffffff;
+  margin-right: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.notice-normal-dot {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: #e9eef5;
+  color: #42526b;
+  margin-right: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   전용 관리자 페이지 (Full-Page Admin Workspace)
+   ========================================================================== */
+.admin-page-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 18px 32px 18px;
+}
+
+.admin-top-bar {
+  background-color: #1e2736;
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.admin-back-kiosk-btn {
+  background-color: #2b7a5b;
+  border: 1px solid #3da17a;
+  color: #ffffff;
+  border-radius: 11px;
+  padding: 9px 16px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.admin-layout-grid {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  grid-gap: 16px;
+  gap: 16px;
+  -webkit-box-align: start;
+  -webkit-align-items: start;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .admin-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.sim-portrait .admin-layout-grid {
+  grid-template-columns: 1fr;
+}
+
+.admin-sidebar {
+  background-color: #ffffff;
+  border: 1px solid #e4dfd3;
+  border-radius: 16px;
+  padding: 10px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+@media (max-width: 860px) {
+  .admin-sidebar {
+    -webkit-box-orient: horizontal;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+body.sim-portrait .admin-sidebar {
+  -webkit-box-orient: horizontal;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  overflow-x: auto;
+}
+
+.admin-nav-btn {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 11px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #495364;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 860px) {
+  .admin-nav-btn {
+    margin-bottom: 0;
+    margin-right: 6px;
+  }
+}
+
+body.sim-portrait .admin-nav-btn {
+  margin-bottom: 0;
+  margin-right: 6px;
+}
+
+.admin-nav-btn.active {
+  background-color: #1f6b4e;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.admin-content-card {
+  background-color: #ffffff;
+  border: 1px solid #e4dfd3;
+  border-radius: 18px;
+  padding: 20px 22px;
+  min-width: 0;
+}
+
+.admin-section-title {
+  margin: 0 0 4px 0;
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: #1b2330;
+}
+
+.admin-section-desc {
+  margin: 0 0 16px 0;
+  font-size: 0.86rem;
+  color: #677282;
+}
+
+.admin-form-box {
+  background-color: #faf8f4;
+  border: 1px solid #e7e1d4;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.admin-item-row {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #e6e0d3;
+  background-color: #ffffff;
+  margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   출석 촬영 확인(다시 촬영하기) & 기출석 기록 지우기 스타일
+   ========================================================================== */
+.capture-review-card {
+  background-color: #f6fbf8;
+  border: 2px solid #9fd4ba;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.capture-preview-img {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  border-radius: 14px;
+  border: 3px solid #2b7a5b;
+  box-shadow: 0 8px 22px rgba(25, 65, 48, 0.16);
+  display: block;
+  margin: 0 auto 12px auto;
+  background-color: #151b24;
+}
+
+.checkin-review-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  grid-gap: 10px;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 560px) {
+  .checkin-review-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.secondary-action-btn {
+  width: 100%;
+  min-height: 52px;
+  border: 2px solid #cfd6df;
+  border-radius: 13px;
+  background-color: #ffffff;
+  color: #2b3544;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 0 14px;
+}
+
+.secondary-action-btn:active {
+  background-color: #eef2f6;
+}
+
+.danger-action-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 13px;
+  background-color: #c93b2b;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 0 16px;
+}
+
+.danger-action-btn:active {
+  background-color: #a52d1f;
+}
+
+.existing-checkin-box {
+  background-color: #fffaf5;
+  border: 2px solid #f0c9a8;
+  border-radius: 20px;
+  padding: 24px 20px;
+  text-align: center;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   조퇴·외출증 담임 비밀번호 확인 · 서명 캔버스 · 조퇴증 이미지 발송 카드
+   ========================================================================== */
+.leave-today-queue-bar {
+  background-color: #f8f6f0;
+  border: 1px solid #e3dccd;
+  border-radius: 13px;
+  padding: 10px 13px;
+  margin-bottom: 14px;
+}
+
+.leave-summary-box {
+  background-color: #faf8f4;
+  border: 1px solid #e5dfd2;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.teacher-pin-verify-box {
+  background-color: #fff7ed;
+  border: 2px solid #f2bd86;
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.signature-pad-section {
+  background-color: #f7faf8;
+  border: 2px solid #8ec8ad;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.signature-pad-wrap {
+  position: relative;
+  background-color: #ffffff;
+  border: 2px dashed #5d9e81;
+  border-radius: 13px;
+  overflow: hidden;
+  margin: 10px 0 12px 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.signature-canvas {
+  display: block;
+  width: 100%;
+  height: 190px;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.signature-guide-line {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 38px;
+  border-bottom: 1px dotted #cbd5e1;
+  pointer-events: none;
+  text-align: right;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  padding-bottom: 4px;
+}
+
+.leave-pass-result-wrap {
+  background-color: #f8faf9;
+  border: 2px solid #9fd0b8;
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+}
+
+.leave-pass-preview-img {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid #d5ded9;
+  box-shadow: 0 10px 28px rgba(18, 38, 29, 0.16);
+  display: block;
+  margin: 0 auto 14px auto;
+  background-color: #fffdf9;
+}
+
+.pass-sms-action-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-gap: 9px;
+  gap: 9px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.pass-sms-btn {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 13px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  text-decoration: none;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border: none;
+  cursor: pointer;
+}
+
+.pass-sms-btn.student-primary {
+  background-color: #1c64ec;
+  color: #ffffff;
+}
+
+.pass-sms-btn.student-direct {
+  background-color: #eaf2ff;
+  color: #1649b2;
+  border: 2px solid #a8c7fa;
+}
+
+.pass-sms-btn.parent-sms {
+  background-color: #d95b26;
+  color: #ffffff;
+}
+
+
+
+/* 다가오는 학급 일정 + 익명 낙서장 2열 행 (시간표·급식 행과 같은 폭) */
+.lower-pair-grid {
+  grid-auto-rows: auto;
+}
+.lower-pair-grid .combined-events-grid,
+.lower-pair-grid .doodle-wall-grid,
+body.sim-landscape .lower-pair-grid .doodle-wall-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (orientation: landscape) and (min-width: 900px), (min-width: 1020px) {
+  body:not(.sim-portrait) .lower-pair-grid .doodle-wall-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lower-pair-grid .doodle-mood-select {
+  padding: 0 6px;
+  font-size: 0.8rem;
+  margin-right: 6px;
+  max-width: 96px;
+}
+.lower-pair-grid .doodle-input {
+  padding: 0 10px;
+  margin-right: 6px;
+}
+.lower-pair-grid .doodle-submit-btn {
+  padding: 0 12px;
+}
+
+/* ==========================================================================
+   반별 테마 색상 (관리자 페이지 → 설정에서 선택, <html class="theme-xxx">)
+   ========================================================================== */
+html.theme-green { --t-main: #1f6b4e; --t-main2: #2b7a5b; --t-light: #e9f6ef; --t-border: #66b894; --t-pill-bg: #edf6f1; --t-pill-border: #c9e4d6; --t-pill-fg: #1c5b43; --t-rgb: 31, 107, 78; }
+html.theme-blue { --t-main: #1f4f8b; --t-main2: #2c66ad; --t-light: #e8f0fa; --t-border: #6f9bd6; --t-pill-bg: #ecf2fa; --t-pill-border: #c6d7ee; --t-pill-fg: #1d4577; --t-rgb: 31, 79, 139; }
+html.theme-navy { --t-main: #283a6b; --t-main2: #34498a; --t-light: #eaedf7; --t-border: #7b8cc4; --t-pill-bg: #edf0f8; --t-pill-border: #cbd2ea; --t-pill-fg: #24345f; --t-rgb: 40, 58, 107; }
+html.theme-teal { --t-main: #12707a; --t-main2: #1c8792; --t-light: #e3f4f5; --t-border: #6cc0c7; --t-pill-bg: #e8f5f6; --t-pill-border: #c1e3e6; --t-pill-fg: #0f5e66; --t-rgb: 18, 112, 122; }
+html.theme-purple { --t-main: #5b3c8c; --t-main2: #6f4fa8; --t-light: #f1ebfa; --t-border: #a58bd1; --t-pill-bg: #f3eefa; --t-pill-border: #dacdee; --t-pill-fg: #4e3379; --t-rgb: 91, 60, 140; }
+html.theme-pink { --t-main: #b03a6a; --t-main2: #c74f80; --t-light: #fbe9f1; --t-border: #e295b6; --t-pill-bg: #fcedf3; --t-pill-border: #f1c7d8; --t-pill-fg: #962f59; --t-rgb: 176, 58, 106; }
+html.theme-red { --t-main: #a8332f; --t-main2: #c0443f; --t-light: #fbeaea; --t-border: #e0928f; --t-pill-bg: #fcefee; --t-pill-border: #f0c9c7; --t-pill-fg: #8f2a27; --t-rgb: 168, 51, 47; }
+html.theme-orange { --t-main: #b85a12; --t-main2: #d0701f; --t-light: #fdf0e4; --t-border: #eeb07a; --t-pill-bg: #fdf2e8; --t-pill-border: #f3d3b4; --t-pill-fg: #9a4b0e; --t-rgb: 184, 90, 18; }
+html.theme-brown { --t-main: #6b4a2f; --t-main2: #84603f; --t-light: #f4eee7; --t-border: #c2a184; --t-pill-bg: #f5f0ea; --t-pill-border: #e2d4c4; --t-pill-fg: #5a3e27; --t-rgb: 107, 74, 47; }
+html.theme-charcoal { --t-main: #3a4350; --t-main2: #4d5868; --t-light: #eef0f3; --t-border: #9aa3b0; --t-pill-bg: #f0f2f5; --t-pill-border: #d3d8df; --t-pill-fg: #313945; --t-rgb: 58, 67, 80; }
+html[class*="theme-"] .class-badge,
+html[class*="theme-"] .primary-action-btn.green,
+html[class*="theme-"] .admin-nav-btn.active { background-color: var(--t-main); }
+html[class*="theme-"] .hero-btn-checkin { background-color: var(--t-main); border-color: var(--t-main); box-shadow: 0 8px 20px rgba(var(--t-rgb), 0.24); }
+html[class*="theme-"] .live-clock-text { color: var(--t-main2); }
+html[class*="theme-"] .text-link-btn,
+html[class*="theme-"] .st-status-chip,
+html[class*="theme-"] .period-box.current-period .period-num { color: var(--t-main); }
+html[class*="theme-"] .teacher-tab-btn.active { color: var(--t-main); border-bottom-color: var(--t-main); }
+html[class*="theme-"] .period-box.current-period { background-color: var(--t-light); border-color: var(--t-border); box-shadow: 0 2px 6px rgba(var(--t-rgb), 0.12); }
+html[class*="theme-"] .status-pill { background-color: var(--t-pill-bg); border-color: var(--t-pill-border); color: var(--t-pill-fg); }
+html[class*="theme-"] .doodle-input:focus,
+html[class*="theme-"] .student-tile-btn:active { border-color: var(--t-main2); }
+html[class*="theme-"] .camera-viewport,
+html[class*="theme-"] .capture-preview-img { border-color: var(--t-main2); }
+html[class*="theme-"] .admin-back-kiosk-btn,
+html[class*="theme-"] .sim-btn.active { background-color: var(--t-main2); border-color: var(--t-border); }
+.theme-swatch-list { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: -4px; }
+.theme-swatch { margin: 4px; display: -webkit-inline-box; display: -webkit-inline-flex; display: inline-flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; padding: 7px 12px 7px 8px; border: 2px solid #e1dccf; border-radius: 10px; background: #fff; font-weight: 700; font-size: 0.86rem; color: #2b3442; }
+.theme-swatch .dot { width: 20px; height: 20px; border-radius: 50%; margin-right: 6px; }
+.theme-swatch.active { border-color: #2b3442; box-shadow: 0 0 0 2px rgba(43, 52, 66, 0.15); }

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>관리자 페이지 — 우리 반 스마트 출결 키오스크</title>
+  <meta name="description" content="담임 선생님 전용 관리자 페이지 — 학급 공지사항, 다가오는 학급일정, 시간표, 급식메뉴, 출결 통합 관리" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="kiosk-stage">
+    <div id="studentKioskView" style="display:none;"></div>
+    <div id="adminPageView" class="admin-page-shell">
+      <header class="admin-top-bar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-size:1.35rem;">🛠️</span>
+          <div>
+            <h1 style="margin:0; font-size:1.15rem; font-weight:800;">학급 키오스크 관리자 페이지</h1>
+            <div id="adminClassSubtitle" style="font-size:0.8rem; color:#b8c2d1;">공지사항 · 학급일정 · 시간표 · 급식메뉴 · 출결 통합 관리</div>
+          </div>
+        </div>
+        <a href="index.html" class="admin-back-kiosk-btn">← 학생용 키오스크 메인으로 이동</a>
+      </header>
+      <div id="adminPageBody"></div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    window.FORCE_ADMIN_PAGE = true;
+  </script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

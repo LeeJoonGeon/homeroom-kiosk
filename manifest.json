@@ -1,0 +1,10 @@
+{
+  "name": "우리 반 스마트 출결 · 학급 키오스크",
+  "short_name": "우리반 출결",
+  "description": "아이패드 10.5 세로·가로 대응 담임반 출결 확인 및 학부모 문자 안내 키오스크",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1f6b4e"
+}

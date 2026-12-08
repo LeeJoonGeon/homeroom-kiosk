@@ -1,0 +1,17 @@
+{
+  "name": "homeroom-kiosk",
+  "version": "1.0.1",
+  "description": "담임 학급 출결 · 조퇴/외출 학부모 문자 · 익명 방명록 키오스크 (iPad 10.5 대응, PC↔아이패드 동기화 서버)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "crypto-js": "^4.2.0"
+  }
+}

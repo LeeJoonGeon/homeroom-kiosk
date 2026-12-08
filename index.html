@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>우리 반 스마트 출결 · 알림 키오스크 (iPad 10.5)</title>
+  <meta name="description" content="아이패드 10.5 세로·가로 완벽 대응 담임반 학생 출결 확인, 학급 공지사항, 조퇴·외출 학부모 문자 안내 및 관리자 페이지 웹앱" />
+
+  <!-- iPad 홈 화면 웹앱(PWA) 지원 메타태그 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="우리반 출결" />
+  <meta name="theme-color" content="#f6f3ec" />
+  <link rel="manifest" href="manifest.json" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- PC/미리보기 화면 비율 전환 바 (실제 아이패드 홈화면 앱 모드에서는 자동 숨김) -->
+  <div id="deviceSimBar" class="device-sim-bar" role="region" aria-label="화면 방향 미리보기 전환">
+    <div class="device-sim-group">
+      <span style="font-weight:700;">📱 화면 비율 미리보기:</span>
+      <button type="button" id="simAutoBtn" class="sim-btn active" data-sim-mode="auto">반응형 전체화면</button>
+      <button type="button" id="simPortraitBtn" class="sim-btn" data-sim-mode="portrait">아이패드 10.5 세로 (834×1112)</button>
+      <button type="button" id="simLandscapeBtn" class="sim-btn" data-sim-mode="landscape">아이패드 10.5 가로 (1112×834)</button>
+    </div>
+    <button type="button" id="hideSimBarBtn" class="sim-close-btn">✕ 바 숨기기</button>
+  </div>
+
+  <div class="kiosk-stage">
+    <!-- ==================================================================
+         1) 학생용 메인 키오스크 화면 (#studentKioskView)
+         ================================================================== -->
+    <div id="studentKioskView" class="kiosk-shell">
+      <header class="top-header">
+        <div class="header-left">
+          <span id="classBadgeText" class="class-badge">1학년 1반</span>
+          <div class="date-clock-block">
+            <h1 id="todayDateText" class="today-date-text">00월 00일 (월)</h1>
+            <span id="liveClockText" class="live-clock-text" aria-live="polite">08:00:00</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <span id="attendanceSummaryPill" class="status-pill">출석 0 / 0명</span>
+          <button type="button" id="openAdminPageBtn" class="teacher-lock-btn">
+            🛠️ 관리자 페이지
+            <span id="pendingLeaveDot" class="teacher-badge-dot" style="display:none;">0</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="kiosk-body-grid">
+        <!-- 1) 날짜 바로 아래: 출석 확인하기 / 조퇴·외출 신청 (2열 균등 정렬) -->
+        <section class="hero-actions-grid" aria-label="출결 및 조퇴 외출 신청">
+          <button type="button" id="openCheckinBtn" class="hero-btn hero-btn-checkin">
+            <div class="hero-top-row">
+              <span class="hero-icon-badge">📸</span>
+              <span id="nextOrderBadge" class="hero-step-tag">출석 체크</span>
+            </div>
+            <div class="hero-text-group">
+              <div class="hero-title">1. 출석 확인하기</div>
+              <p class="hero-desc">2초 뒤 촬영 · 사진 확인/재촬영 · 몇 번째 출석인지 바로 확인!</p>
+            </div>
+          </button>
+
+          <button type="button" id="openLeaveBtn" class="hero-btn hero-btn-leave">
+            <div class="hero-top-row">
+              <span class="hero-icon-badge">🚪</span>
+              <span class="hero-step-tag">조퇴증 · 문자 발송</span>
+            </div>
+            <div class="hero-text-group">
+              <div class="hero-title">2. 조퇴 · 외출 신청</div>
+              <p class="hero-desc">학번 선택 신청 → 담임 선생님 서명 → 조퇴증 이미지 · 문자 발송</p>
+            </div>
+          </button>
+        </section>
+
+        <!-- 2) 학급 공지사항 -->
+        <section id="noticeSectionCard" class="notice-banner-card" aria-labelledby="noticeSectionHeading">
+          <div class="card-head" style="margin-bottom:8px;">
+            <h2 id="noticeSectionHeading" class="card-title">
+              <span class="card-title-icon">📢</span>학급 공지사항
+            </h2>
+            <span class="card-sub-tag" style="background:#f6ebd2; color:#7c5211;">필독 알림</span>
+          </div>
+          <ul id="mainNoticeList" class="notice-list"></ul>
+        </section>
+
+        <!-- 3) 오늘의 시간표 / 0월 0일 급식 (위쪽 출석·조퇴 버튼과 동일 2열 폭 정렬) -->
+        <div class="school-pair-grid">
+          <section class="kiosk-card" aria-labelledby="timetableSectionHeading">
+            <div class="card-head">
+              <h2 id="timetableSectionHeading" class="card-title">
+                <span class="card-title-icon">📚</span>오늘의 시간표
+              </h2>
+              <div class="timetable-head-controls">
+                <span id="timetableStatusTag" class="card-sub-tag">오늘</span>
+                <div id="timetableDayTabs" class="day-tabs" role="tablist" aria-label="요일별 시간표">
+                  <button type="button" class="day-tab-btn" data-day="1">월</button>
+                  <button type="button" class="day-tab-btn" data-day="2">화</button>
+                  <button type="button" class="day-tab-btn" data-day="3">수</button>
+                  <button type="button" class="day-tab-btn" data-day="4">목</button>
+                  <button type="button" class="day-tab-btn" data-day="5">금</button>
+                </div>
+              </div>
+            </div>
+            <div id="timetableGrid" class="timetable-grid"></div>
+          </section>
+
+          <section class="kiosk-card" aria-labelledby="mealSectionHeading">
+            <div class="card-head">
+              <h2 id="mealSectionHeading" class="card-title">
+                <span class="card-title-icon">🍱</span><span id="mealSectionTitleText">0월 0일 급식</span>
+              </h2>
+              <span id="mealKcalTag" class="card-sub-tag">중식</span>
+            </div>
+            <ul id="mealMenuList" class="meal-list"></ul>
+            <div class="meal-footer-note">
+              <span id="mealOriginText">국내산 식재료 사용</span>
+              <span>★ 인기메뉴</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4) 다가오는 학급 일정 / 익명 낙서장 (시간표·급식과 같은 2열) -->
+        <div class="school-pair-grid lower-pair-grid">
+        <section id="combinedEventsCard" class="kiosk-card" aria-labelledby="combinedEventsHeading">
+          <div class="card-head">
+            <h2 id="combinedEventsHeading" class="card-title">
+              <span class="card-title-icon">🗓️</span>다가오는 학급 일정
+            </h2>
+            <span class="card-sub-tag">D-Day</span>
+          </div>
+          <ul id="combinedUpcomingList" class="combined-events-grid"></ul>
+        </section>
+
+        <!-- 5) 익명 낙서장 (방명록) -->
+        <section class="kiosk-card doodle-card" aria-labelledby="doodleSectionHeading">
+          <div class="card-head">
+            <h2 id="doodleSectionHeading" class="card-title">
+              <span class="card-title-icon">✏️</span>익명 낙서장
+            </h2>
+            <button type="button" id="openFullDoodleBtn" class="text-link-btn">전체 보기 →</button>
+          </div>
+
+          <form id="quickDoodleForm" class="doodle-quick-form">
+            <select id="quickDoodleMood" class="doodle-mood-select" aria-label="말머리 선택">
+              <option value="💬 한마디">💬 한마디</option>
+              <option value="🍱 급식후기">🍱 급식후기</option>
+              <option value="💪 시험응원">💪 시험응원</option>
+              <option value="🎂 축하해요">🎂 축하해요</option>
+              <option value="😂 아무말">😂 아무말</option>
+            </select>
+            <input
+              type="text"
+              id="quickDoodleInput"
+              class="doodle-input"
+              maxlength="120"
+              placeholder="익명으로 한마디 남기기"
+            />
+            <button type="submit" id="quickDoodleSubmitBtn" class="doodle-submit-btn">남기기</button>
+          </form>
+
+          <div id="mainDoodleWall" class="doodle-wall-grid"></div>
+        </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- ==================================================================
+         2) 담임 선생님 전용 관리자 페이지 (#adminPageView)
+         ================================================================== -->
+    <div id="adminPageView" class="admin-page-shell" style="display:none;">
+      <header class="admin-top-bar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-size:1.35rem;">🛠️</span>
+          <div>
+            <div style="font-size:1.15rem; font-weight:800;">학급 키오스크 관리자 페이지</div>
+            <div id="adminClassSubtitle" style="font-size:0.8rem; color:#b8c2d1;">공지사항 · 학급일정 · 시간표 · 급식메뉴 · 출결 통합 관리</div>
+          </div>
+        </div>
+        <button type="button" id="backToKioskBtn" class="admin-back-kiosk-btn">← 학생용 키오스크 화면으로 돌아가기</button>
+      </header>
+
+      <div id="adminPageBody"></div>
+    </div>
+  </div>
+
+  <!-- 모달 1: 출석 확인 & 2초 카메라 촬영 -->
+  <div id="checkinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkinModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="checkinModalTitle" class="modal-title">📸 출석 확인</h3>
+        <button type="button" id="closeCheckinModalBtn" class="modal-close-btn">닫기</button>
+      </div>
+      <div id="checkinModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 조퇴 & 외출 신청 -->
+  <div id="leaveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leaveModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="leaveModalTitle" class="modal-title">🚪 조퇴 · 외출 신청 (학번 선택)</h3>
+        <button type="button" id="closeLeaveModalBtn" class="modal-close-btn">닫기</button>
+      </div>
+      <div id="leaveModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 모달 3: 익명 낙서장 전체 보기 -->
+  <div id="doodleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="doodleModalTitle">
+    <div class="modal-panel modal-wide">
+      <div class="modal-header">
+        <h3 id="doodleModalTitle" class="modal-title">✏️ 우리 반 익명 낙서장 · 방명록 전체보기</h3>
+        <button type="button" id="closeDoodleModalBtn" class="modal-close-btn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <form id="modalDoodleForm" class="doodle-quick-form">
+          <select id="modalDoodleMood" class="doodle-mood-select" aria-label="말머리 선택">
+            <option value="💬 한마디">💬 한마디</option>
+            <option value="🍱 급식후기">🍱 급식후기</option>
+            <option value="💪 시험응원">💪 시험응원</option>
+            <option value="🎂 축하해요">🎂 축하해요</option>
+            <option value="😂 아무말">😂 아무말</option>
+          </select>
+          <input
+            type="text"
+            id="modalDoodleInput"
+            class="doodle-input"
+            maxlength="120"
+            placeholder="자유롭게 오늘의 한마디를 남겨보세요!"
+          />
+          <button type="submit" id="modalDoodleSubmitBtn" class="doodle-submit-btn">등록하기</button>
+        </form>
+        <div id="fullDoodleList" class="doodle-wall-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 메시지 -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
